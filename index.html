@@ -25,7 +25,17 @@
   header .tag{font-size:21px;margin:10px 0 0;line-height:1.2}
   header hr{border:0;border-top:2px solid var(--red);margin:14px 0 0}
 
-  .now{margin:26px 0 8px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px 20px 20px}
+  .today{margin:22px 0 0;font-size:19px}
+  .today .hand{font-size:22px;margin-left:4px;white-space:nowrap}
+  details.past{margin:30px 0 0;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+  details.past summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:18px;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+  details.past summary::-webkit-details-marker{display:none}
+  details.past summary::after{content:"show";font-family:Caveat,cursive;color:var(--red);font-size:20px}
+  details.past[open] summary::after{content:"hide"}
+  details.past summary i{display:block;color:var(--muted);font-size:15px}
+  details.past .inner{padding:0 16px 12px}
+  details.past h3.sec:first-child{margin-top:4px}
+  .now{margin:12px 0 8px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px 20px 20px}
   .now .kicker{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-style:italic;font-size:15px}
   .now .season{font-size:20px;font-style:normal;color:var(--ink)}
   .now .season i{color:var(--muted);font-size:15px}
@@ -92,6 +102,7 @@
     <hr>
   </header>
 
+  <p class="today" id="todayline"></p>
   <section class="now" id="now" aria-live="polite"></section>
 
   <section id="schedule" aria-label="Full 2027 schedule"></section>
@@ -184,6 +195,10 @@ function nextReading(from) {
   return null;
 }
 
+// Today's date line
+document.getElementById("todayline").innerHTML = esc(fmt(T, {weekday:"long", month:"long", day:"numeric", year:"numeric"})) +
+  (current && current.p ? ' <span class="hand">day ' + ((Math.round((T - current.sun) / DAY)) + 1) + ' of 7</span>' : '');
+
 // "This week" card
 let AUDIO = {};
 const now = document.getElementById("now");
@@ -215,22 +230,31 @@ syncButtons();
 
 // Full schedule
 const sched = document.getElementById("schedule");
-let html = "";
+let html = "", pastHtml = "", pastWeeks = 0;
 SEASONS.forEach((s, si) => {
-  html += '<h3 class="sec"><span class="hl" style="--c:var(' + s.c + ')">' + esc(s.name) + '</span><i>' + esc(s.sub) + '</i></h3><ol class="weeks">';
-  WEEKS.filter(w => w.si === si).forEach(w => {
+  const ws = WEEKS.filter(w => w.si === si);
+  const isPast = idx >= 0 && ws[ws.length - 1].i < idx;
+  if (isPast) { pastWeeks += ws.filter(w => w.p).length; }
+  let h = "";
+  h += '<h3 class="sec"><span class="hl" style="--c:var(' + s.c + ')">' + esc(s.name) + '</span><i>' + esc(s.sub) + '</i></h3><ol class="weeks">';
+  ws.forEach(w => {
     const cur = current && w.i === current.i ? ' current" aria-current="true' : '';
     const d = fmt(w.sun, {month:"short", day:"numeric"});
     if (!w.p) {
-      html += '<li class="rest' + cur + '"><span class="n"></span><span class="d">' + d + '</span><span class="rest-t"><span class="hand">Rest week,</span> wherever this season requires</span></li>';
+      h += '<li class="rest' + cur + '"><span class="n"></span><span class="d">' + d + '</span><span class="rest-t"><span class="hand">Rest week,</span> wherever this season requires</span></li>';
     } else {
-      html += '<li class="' + cur + '"><span class="n">' + w.n + '</span><span class="d">' + d + '</span>' +
+      h += '<li class="' + cur + '"><span class="n">' + w.n + '</span><span class="d">' + d + '</span>' +
         '<a href="' + esvUrl(w.p) + '" target="_blank" rel="noopener">' + esc(w.p) + (w.note ? '<span class="hand">' + esc(w.note) + '</span>' : '') + '</a>' +
         '<label class="done" title="Week done"><input type="checkbox" data-n="' + w.n + '" aria-label="Week ' + w.n + ' done"' + (done.has(w.n) ? ' checked' : '') + '></label></li>';
     }
   });
-  html += '</ol>';
+  h += '</ol>';
+  if (isPast) pastHtml += h; else html += h;
 });
+if (pastHtml) {
+  const doneCount = WEEKS.filter(w => w.p && w.i < idx && done.has(w.n)).length;
+  html = '<details class="past"><summary><span>Earlier this year <i>' + pastWeeks + ' weeks · ' + doneCount + ' checked</i></span></summary><div class="inner">' + pastHtml + '</div></details>' + html;
+}
 sched.innerHTML = html;
 function markSchedule() {
   sched.querySelectorAll("ol.weeks a").forEach(a => {
