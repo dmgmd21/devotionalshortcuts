@@ -1,0 +1,47 @@
+name: Look up ESV audio links
+
+# Run by hand from the Actions tab ("Run workflow").
+# Uses the ESV_API repository secret; the key is never written to the repo.
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Plan file to look up"
+        default: "SJT2027.json"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: esv-audio
+  cancel-in-progress: false
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Look up audio addresses
+        env:
+          ESV_API_KEY: ${{ secrets.ESV_API }}
+          PLAN: ${{ inputs.plan }}
+        run: python3 scripts/esv_audio.py "$PLAN" "${PLAN%.json}-audio.json"
+
+      - name: Commit the results
+        env:
+          PLAN: ${{ inputs.plan }}
+        run: |
+          OUT="${PLAN%.json}-audio.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update ESV audio links for $PLAN"
+          git push
