@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A year in the Word · 2027</title>
 <meta name="description" content="One chapter a week through 2027. Tap to listen free on ESV.org.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#d9d7d2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   :root{
-    --red:#be3b33; --ink:#1d1d1b; --muted:#6f6f6a; --rule:#e4e2dc; --bg:#ffffff;
+    --red:#be3b33; --ink:#1d1d1b; --muted:#6f6f6a; --rule:#c4c1ba; --bg:#d9d7d2; --card:#ecebe7;
     --yellow:#f3eb4f; --green:#b8e18f; --blue:#8fd5e6; --pink:#e78fad;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
   body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Libre Caslon Text",Georgia,"Times New Roman",serif}
   main{max-width:640px;margin:0 auto;padding:28px 20px 48px}
   .hand{font-family:Caveat,"Bradley Hand","Segoe Print",cursive;color:var(--red);font-weight:600}
   .hl{background:linear-gradient(transparent 22%,var(--c) 22%,var(--c) 88%,transparent 88%);padding:0 .12em;margin:0 -.04em}
   header h1{font-weight:400;font-size:clamp(34px,9vw,46px);line-height:1.1;margin:0}
-  header .meta{color:var(--muted);font-style:italic;font-size:15px;margin-top:6px}
+  header .meta{color:#5f5f5a;font-style:italic;font-size:15px;margin-top:6px}
   header .tag{font-size:21px;margin:10px 0 0;line-height:1.2}
   header hr{border:0;border-top:2px solid var(--red);margin:14px 0 0}
 
-  .now{margin:26px 0 8px;border:1px solid var(--rule);border-radius:14px;padding:22px 20px 20px}
+  .now{margin:26px 0 8px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px 20px 20px}
   .now .kicker{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-style:italic;font-size:15px}
   .now .season{font-size:20px;font-style:normal;color:var(--ink)}
   .now .season i{color:var(--muted);font-size:15px}
@@ -37,17 +37,38 @@
   .listen:active{transform:translateY(1px)}
   .listen svg{width:22px;height:22px;flex:none}
   .sub{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0}
+  .sub a{color:var(--muted)}
+  button.listen{cursor:pointer}
+  .listen .pz{display:none}
+  .listen.playing .pl{display:none}
+  .listen.playing .pz{display:block}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:#fff;border-top:3px solid var(--red);
+       padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease;font-family:inherit}
+  .bar.show{transform:none}
+  .bar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center}
+  .bar .t small{display:block;font-family:Caveat,"Bradley Hand",cursive;font-size:17px;color:#f08a83;line-height:1}
+  .bar .t b{font-weight:400;font-size:19px}
+  .bar button{appearance:none;border:1px solid #fff;background:transparent;color:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+  .bar button svg{width:18px;height:18px}
+  .bar button#bplay{background:var(--red);border-color:var(--red)}
+  .bar button#bspeed{width:auto;min-width:54px;padding:0 10px;border-radius:999px;font:15px "Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums}
+  .bar .prog{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;color:#bdbbb5;font-variant-numeric:tabular-nums}
+  .bar input[type=range]{flex:1;accent-color:var(--red);height:20px}
+  body.playing main{padding-bottom:140px}
 
   h3.sec{font-weight:400;font-size:22px;margin:30px 0 6px}
   h3.sec i{color:var(--muted);font-size:15px;margin-left:4px}
   ol.weeks{list-style:none;margin:0;padding:0}
   ol.weeks li{display:grid;grid-template-columns:28px 62px 1fr auto;align-items:center;gap:6px;border-bottom:1px solid var(--rule);min-height:44px}
-  ol.weeks li.rest{grid-template-columns:28px 62px 1fr;border-bottom:1px dashed #cfcdc6}
+  ol.weeks li.rest{grid-template-columns:28px 62px 1fr;border-bottom:1px dashed #b7b4ad}
   ol.weeks .n{color:var(--muted);font-size:14px}
   ol.weeks .d{color:var(--muted);font-style:italic;font-size:15px}
   ol.weeks a{color:var(--ink);text-decoration:none;padding:9px 0}
   ol.weeks a .hand{font-size:18px;margin-left:6px}
-  ol.weeks li.current{background:linear-gradient(90deg,#fbf3f2,transparent)}
+  ol.weeks li.current{background:linear-gradient(90deg,#ecd3cf,transparent)}
+  ol.weeks li.playing a{color:var(--red)}
+  ol.weeks a.has-audio::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid var(--red);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px;vertical-align:1px}
   ol.weeks li.current a{color:var(--red);font-weight:700}
   ol.weeks .rest-t{font-size:15px;color:var(--muted)}
   ol.weeks .rest-t .hand{font-size:19px}
@@ -78,12 +99,22 @@
   <footer>
     <div class="src">Experiencing Scripture · the journal</div>
     Dates are suggested Sundays. Rest weeks have no number and can move.<br><br>
-    Audio and text open on <a href="https://www.esv.org/" rel="noopener">ESV.org</a>, free from Crossway.
+    Audio and text from <a href="https://www.esv.org/" rel="noopener">ESV.org</a>, free from Crossway.
     Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway,
     a publishing ministry of Good News Publishers. Used by permission. All rights reserved.
     ESV® is a registered trademark of Crossway. This page is not affiliated with Crossway.
   </footer>
 </main>
+
+<div class="bar" id="bar" role="region" aria-label="Audio player">
+  <div class="in">
+    <div class="t"><small id="bkind">listening</small><b id="btitle"></b></div>
+    <button id="bspeed" aria-label="Playback speed">1×</button>
+    <button id="bplay" aria-label="Pause"></button>
+    <div class="prog"><span id="bcur">0:00</span><input id="bseek" type="range" min="0" max="100" step="1" value="0" aria-label="Position"><span id="bdur">0:00</span></div>
+  </div>
+</div>
+<audio id="audio" preload="none"></audio>
 
 <script>
 // Weekly plan: one row per Sunday from Jan 3, 2027 through Dec 26, 2027 (52 rows).
@@ -138,7 +169,13 @@ function weekRange(w) {
 function seasonLabel(w) {
   return '<span class="season"><span class="hl" style="--c:var(' + w.s.c + ')">' + esc(w.s.name) + '</span> <i>' + esc(w.s.sub) + '</i></span>';
 }
+const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 function listenBtn(p) {
+  if (AUDIO[p]) {
+    return '<button class="listen" data-ref="' + esc(p) + '"><span class="pl">' + playIcon + '</span><span class="pz">' + pauseIcon + '</span><span class="lt">Listen to ' + esc(p) + '</span></button>' +
+           '<p class="sub">Plays right here, read aloud from ESV.org. Keeps playing with your screen locked.<br>' +
+           'Or <a href="' + esvUrl(p) + '" target="_blank" rel="noopener">open ' + esc(p) + ' on ESV.org</a></p>';
+  }
   return '<a class="listen" href="' + esvUrl(p) + '" target="_blank" rel="noopener">' + playIcon + 'Listen to ' + esc(p) + '</a>' +
          '<p class="sub">Opens ESV.org · press play at the top of the chapter</p>';
 }
@@ -148,7 +185,9 @@ function nextReading(from) {
 }
 
 // "This week" card
+let AUDIO = {};
 const now = document.getElementById("now");
+function renderNow() {
 if (idx < 0) {
   const w = WEEKS[0];
   now.innerHTML =
@@ -171,6 +210,8 @@ if (idx < 0) {
     (current.note ? '<div class="note hand">' + esc(current.note) + '</div>' : '') +
     listenBtn(current.p);
 }
+syncButtons();
+}
 
 // Full schedule
 const sched = document.getElementById("schedule");
@@ -191,9 +232,103 @@ SEASONS.forEach((s, si) => {
   html += '</ol>';
 });
 sched.innerHTML = html;
+function markSchedule() {
+  sched.querySelectorAll("ol.weeks a").forEach(a => {
+    const ref = a.firstChild.textContent;
+    if (AUDIO[ref]) { a.dataset.ref = ref; a.classList.add("has-audio"); a.setAttribute("aria-label", "Play " + ref); }
+  });
+}
+sched.addEventListener("click", e => {
+  const a = e.target.closest("a[data-ref]"); if (!a) return;
+  e.preventDefault(); playRef(a.dataset.ref);
+});
 sched.addEventListener("change", e => {
   const n = Number(e.target.dataset.n); if (!n) return;
   e.target.checked ? done.add(n) : done.delete(n); saveDone();
+});
+
+// ---- In-page audio player ----
+const audio = document.getElementById("audio");
+const bar = document.getElementById("bar"), bplay = document.getElementById("bplay"), bseek = document.getElementById("bseek");
+let curRef = null, seeking = false;
+const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const weekOf = ref => WEEKS.find(w => w.p === ref);
+
+const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75], SPEED_KEY = "es2027-speed";
+let SPEED = (() => { try { const v = parseFloat(localStorage.getItem(SPEED_KEY)); return SPEEDS.includes(v) ? v : 1; } catch (e) { return 1; } })();
+function applySpeed() {
+  audio.defaultPlaybackRate = SPEED; audio.playbackRate = SPEED;
+  try { audio.preservesPitch = true; } catch (e) {}
+  const b = document.getElementById("bspeed");
+  b.textContent = SPEED + "×"; b.setAttribute("aria-label", "Playback speed " + SPEED + " times. Tap to change.");
+}
+
+function playRef(ref) {
+  if (ref === curRef) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
+  curRef = ref;
+  audio.src = AUDIO[ref]; applySpeed();
+  audio.play().catch(() => {});
+  const w = weekOf(ref);
+  document.getElementById("bkind").textContent = w && w.n ? "week " + w.n + " · " + w.s.name.toLowerCase() : "listening";
+  document.getElementById("btitle").textContent = ref;
+  bar.classList.add("show"); document.body.classList.add("playing");
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({title: ref, artist: "ESV" + (w && w.n ? " · Week " + w.n : ""), album: "A year in the Word · 2027"});
+  }
+  syncButtons();
+}
+function syncButtons() {
+  if (!bplay) return;
+  const playing = !!curRef && !audio.paused;
+  bplay.innerHTML = playing ? pauseIcon : playIcon;
+  bplay.setAttribute("aria-label", playing ? "Pause" : "Play");
+  document.querySelectorAll("button.listen").forEach(b => {
+    const on = b.dataset.ref === curRef && playing;
+    b.classList.toggle("playing", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    const lt = b.querySelector(".lt");
+    if (lt) lt.textContent = on ? "Pause" : (b.dataset.ref === curRef && audio.currentTime > 0 ? "Resume " : "Listen to ") + (on ? "" : b.dataset.ref);
+  });
+  document.querySelectorAll("ol.weeks li").forEach(li => {
+    const a = li.querySelector("a[data-ref]"); li.classList.toggle("playing", !!a && a.dataset.ref === curRef);
+  });
+}
+now.addEventListener("click", e => { const b = e.target.closest("button.listen"); if (b) playRef(b.dataset.ref); });
+bplay.onclick = () => { if (curRef) audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
+document.getElementById("bspeed").onclick = () => {
+  SPEED = SPEEDS[(SPEEDS.indexOf(SPEED) + 1) % SPEEDS.length];
+  try { localStorage.setItem(SPEED_KEY, String(SPEED)); } catch (e) {}
+  applySpeed();
+};
+audio.addEventListener("play", syncButtons);
+audio.addEventListener("pause", syncButtons);
+audio.addEventListener("ended", syncButtons);
+audio.addEventListener("loadedmetadata", () => {
+  if (audio.playbackRate !== SPEED) audio.playbackRate = SPEED;
+  bseek.max = Math.floor(audio.duration || 0); document.getElementById("bdur").textContent = fmtT(audio.duration);
+});
+audio.addEventListener("timeupdate", () => {
+  if (!seeking) bseek.value = Math.floor(audio.currentTime);
+  document.getElementById("bcur").textContent = fmtT(audio.currentTime);
+});
+audio.addEventListener("error", () => {
+  if (!curRef || !audio.getAttribute("src")) return;
+  document.getElementById("bkind").textContent = "couldn’t load · opening ESV.org";
+  window.open(esvUrl(curRef), "_blank", "noopener");
+});
+bseek.addEventListener("input", () => { seeking = true; document.getElementById("bcur").textContent = fmtT(+bseek.value); });
+bseek.addEventListener("change", () => { audio.currentTime = +bseek.value; seeking = false; });
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", () => audio.play());
+  ms.setActionHandler("pause", () => audio.pause());
+  try { ms.setActionHandler("seekto", e => { audio.currentTime = e.seekTime; }); } catch (e) {}
+  try { ms.setActionHandler("seekbackward", e => { audio.currentTime = Math.max(0, audio.currentTime - (e.seekOffset || 15)); }); } catch (e) {}
+  try { ms.setActionHandler("seekforward", e => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + (e.seekOffset || 15)); }); } catch (e) {}
+}
+applySpeed();
+renderNow();
+fetch("ES2027-audio.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(a => {
+  AUDIO = a || {}; renderNow(); markSchedule();
 });
 </script>
 </body>
