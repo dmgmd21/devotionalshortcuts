@@ -118,8 +118,8 @@
   <section class="choice" aria-label="Choose your readings">
     <div class="eyebrow">I want to listen to</div>
     <div class="seg" role="group">
-      <button data-pick="nt" aria-pressed="false">New Testament</button>
       <button data-pick="ot" aria-pressed="false">Old Testament</button>
+      <button data-pick="nt" aria-pressed="false">New Testament</button>
       <button data-pick="both" aria-pressed="false">Both</button>
     </div>
   </section>
@@ -185,7 +185,7 @@ const TODAY = realToday();
 let shown = TODAY < FIRST ? FIRST : TODAY > LAST ? LAST : TODAY;
 let PLAN = null, AUDIO = {}, CUR = [];
 const PICK_KEY = "sjt-pick";
-let PICK = (() => { try { return localStorage.getItem(PICK_KEY) || "both"; } catch (e) { return "both"; } })();
+let PICK = (() => { try { return localStorage.getItem(PICK_KEY) || "nt"; } catch (e) { return "nt"; } })();
 const sameItems = (a, b) => a.length === b.length && a.every((it, i) => it.ref === b[i].ref && it.day === b[i].day);
 
 // ---------- player ----------
