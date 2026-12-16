@@ -52,7 +52,31 @@
   .listen .lbl{display:flex;flex-direction:column;line-height:1.25}
   .listen .lbl small{font-family:"Libre Baskerville",Georgia,serif;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--gold)}
   .listen .lbl b{font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:clamp(18px,5.2vw,21px)}
+  button.listen{appearance:none;border:0;font:inherit;text-align:left;cursor:pointer}
+  .listen.on{outline:2px solid var(--gold);outline-offset:2px}
+  .listen .ico .pz{display:none}
+  .listen.on.playing .ico .pl{display:none}
+  .listen.on.playing .ico .pz{display:block}
+  .playall{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:20px;padding:18px;border-radius:12px;border:0;
+           background:var(--gold);color:var(--black);font:600 18px Raleway,sans-serif;letter-spacing:.02em;cursor:pointer;min-height:64px}
+  .playall svg{width:20px;height:20px;fill:currentColor}
+  .playall:active{transform:translateY(1px)}
+  .alt{display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:13px}
+  .alt a{color:var(--muted)}
   .sub{text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--black);color:var(--cream);
+       padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease}
+  .bar.show{transform:none}
+  .bar .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center}
+  .bar .t small{display:block;font-family:"Libre Baskerville",Georgia,serif;text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:var(--gold)}
+  .bar .t b{font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:17px}
+  .bar button{appearance:none;border:1px solid var(--gold);background:transparent;color:var(--cream);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+  .bar button svg{width:16px;height:16px;fill:var(--cream)}
+  .bar button:disabled{opacity:.35;cursor:default}
+  .bar .prog{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;color:#cfc9bb;font-variant-numeric:tabular-nums}
+  .bar input[type=range]{flex:1;accent-color:var(--gold);height:20px}
+  body.playing main{padding-bottom:140px}
   .rest{text-align:center;padding:10px 0 4px}
   .rest h2{font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:30px;margin:8px 0 6px}
   .rest p{color:var(--charcoal);margin:0}
@@ -102,10 +126,20 @@
     </ol>
   </section>
 
+  <div class="bar" id="bar" role="region" aria-label="Audio player">
+    <div class="in">
+      <div class="t"><small id="bkind">Now playing</small><b id="btitle"></b></div>
+      <button id="bplay" aria-label="Pause"></button>
+      <button id="bnext" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13a1 1 0 0 0 1.5.86L16 13.6V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.4L6.5 4.64A1 1 0 0 0 5 5.5z"/></svg></button>
+      <div class="prog"><span id="bcur">0:00</span><input id="bseek" type="range" min="0" max="100" step="1" value="0" aria-label="Position"><span id="bdur">0:00</span></div>
+    </div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+
   <footer>
     <img src="data:image/png;base64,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" alt="">
     Schedule: SOLITUDE Scripture Schedule © 2027 <a href="https://www.seeingjesustogether.com/" rel="noopener" target="_blank">Seeing Jesus Together</a>.<br>
-    Audio and text open on <a href="https://www.esv.org/" rel="noopener" target="_blank">ESV.org</a>, free from Crossway.
+    Audio and text from <a href="https://www.esv.org/" rel="noopener" target="_blank">ESV.org</a>, free from Crossway.
     Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway,
     a publishing ministry of Good News Publishers. Used by permission. All rights reserved.
     ESV® is a registered trademark of Crossway. This page is not affiliated with Crossway or Seeing Jesus Together.
@@ -113,13 +147,15 @@
 </main>
 
 <script>
-const DATA_URL = "../SJT2027.json";
+const DATA_URL = "../SJT2027.json", AUDIO_URL = "../SJT2027-audio.json";
 const FIRST = new Date(2027, 0, 1), LAST = new Date(2027, 11, 31);
 const esvUrl = p => "https://www.esv.org/" + p.replace(/ /g, "+") + "/";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const play = ICON_PLAY.replace('<svg', '<svg class="pl"') + ICON_PAUSE.replace('<svg', '<svg class="pz"');
 
 function realToday() {
   const q = new URLSearchParams(location.search).get("date");
@@ -129,11 +165,84 @@ function realToday() {
 const TODAY = realToday();
 // Before 2027 show Jan 1 as a preview; after 2027 show Dec 31.
 let shown = TODAY < FIRST ? FIRST : TODAY > LAST ? LAST : TODAY;
-let PLAN = null;
+let PLAN = null, AUDIO = {};
 
-function listen(kind, ref) {
+// ---------- player ----------
+const audio = document.getElementById("audio");
+const bar = document.getElementById("bar"), bplay = document.getElementById("bplay"), bnext = document.getElementById("bnext");
+const bseek = document.getElementById("bseek");
+let queue = [], qi = 0, seeking = false;
+const fmtT = s => !isFinite(s) ? "0:00" : Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const current = () => queue[qi];
+
+function startQueue(items) {
+  queue = items.filter(it => AUDIO[it.ref]); qi = 0;
+  if (queue.length) loadAndPlay();
+}
+function loadAndPlay() {
+  const it = current();
+  audio.src = AUDIO[it.ref];
+  audio.play().catch(() => {});
+  document.getElementById("bkind").textContent = it.kind + (queue.length > 1 ? " · " + (qi + 1) + " of " + queue.length : "");
+  document.getElementById("btitle").textContent = it.ref;
+  bnext.disabled = qi >= queue.length - 1;
+  bar.classList.add("show"); document.body.classList.add("playing");
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({title: it.ref, artist: "ESV · " + it.kind, album: "NewCity Orlando · Daily Scripture"});
+  }
+  syncButtons();
+}
+function toggle() { if (!queue.length) return; audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
+function next() { if (qi < queue.length - 1) { qi++; loadAndPlay(); } }
+function prev() { if (audio.currentTime > 3 || qi === 0) { audio.currentTime = 0; } else { qi--; loadAndPlay(); } }
+function syncButtons() {
+  bplay.innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE;
+  bplay.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+  const ref = queue.length ? current().ref : null;
+  document.querySelectorAll("button.listen").forEach(b => {
+    const on = b.dataset.ref === ref;
+    b.classList.toggle("on", on); b.classList.toggle("playing", on && !audio.paused);
+    b.setAttribute("aria-pressed", on && !audio.paused ? "true" : "false");
+  });
+  const pa = document.querySelector(".playall");
+  if (pa) {
+    const mine = queue.length > 1 && queue.every(it => it.day === key(shown));
+    pa.innerHTML = (mine && !audio.paused ? ICON_PAUSE + "Pause" : ICON_PLAY + (mine ? "Resume" : "Play today’s readings"));
+  }
+}
+audio.addEventListener("play", syncButtons);
+audio.addEventListener("pause", syncButtons);
+audio.addEventListener("ended", () => { if (qi < queue.length - 1) next(); else { syncButtons(); } });
+audio.addEventListener("loadedmetadata", () => { bseek.max = Math.floor(audio.duration || 0); document.getElementById("bdur").textContent = fmtT(audio.duration); });
+audio.addEventListener("timeupdate", () => {
+  if (!seeking) bseek.value = Math.floor(audio.currentTime);
+  document.getElementById("bcur").textContent = fmtT(audio.currentTime);
+});
+audio.addEventListener("error", () => {
+  const it = current(); if (!it) return;
+  document.getElementById("bkind").textContent = "Couldn’t load audio · opening ESV.org";
+  window.open(esvUrl(it.ref), "_blank", "noopener");
+});
+bseek.addEventListener("input", () => { seeking = true; document.getElementById("bcur").textContent = fmtT(+bseek.value); });
+bseek.addEventListener("change", () => { audio.currentTime = +bseek.value; seeking = false; });
+bplay.onclick = toggle; bnext.onclick = next;
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", () => audio.play());
+  ms.setActionHandler("pause", () => audio.pause());
+  ms.setActionHandler("nexttrack", next);
+  ms.setActionHandler("previoustrack", prev);
+  try { ms.setActionHandler("seekto", e => { audio.currentTime = e.seekTime; }); } catch (e) {}
+}
+
+// ---------- day card ----------
+function listen(kind, ref, day) {
+  if (AUDIO[ref]) {
+    return '<button class="listen" data-ref="' + esc(ref) + '" data-kind="' + esc(kind) + '" data-day="' + day + '">' +
+           '<span class="ico">' + play + '</span><span class="lbl"><small>Listen · ' + kind + '</small><b>' + esc(ref) + '</b></span></button>';
+  }
   return '<a class="listen" href="' + esvUrl(ref) + '" target="_blank" rel="noopener">' +
-         '<span class="ico">' + play + '</span><span class="lbl"><small>' + kind + '</small><b>' + esc(ref) + '</b></span></a>';
+         '<span class="ico">' + ICON_PLAY + '</span><span class="lbl"><small>Listen · ' + kind + '</small><b>' + esc(ref) + '</b></span></a>';
 }
 
 function render() {
@@ -160,13 +269,29 @@ function render() {
     html += '<div class="focus"><div class="eyebrow">Meditation passage</div><h2>' + esc(r.focus) + '</h2>' +
             '<a class="read" href="' + esvUrl(r.focus) + '" target="_blank" rel="noopener">Read the passage on ESV.org →</a></div>';
   }
-  if (r.nt || r.ot) {
-    html += '<div class="btns">';
-    if (r.nt) html += listen("Listen · New Testament", r.nt);
-    if (r.ot) html += listen("Listen · Old Testament", r.ot);
-    html += '</div><p class="sub">Opens ESV.org · press play at the top of the chapter</p>';
+  const items = [];
+  if (r.nt) items.push({kind: "New Testament", ref: r.nt, day: key(d)});
+  if (r.ot) items.push({kind: "Old Testament", ref: r.ot, day: key(d)});
+  if (items.length) {
+    const playable = items.filter(it => AUDIO[it.ref]);
+    if (playable.length > 1) html += '<button class="playall"></button>';
+    html += '<div class="btns">' + items.map(it => listen(it.kind, it.ref, it.day)).join("") + '</div>';
+    html += playable.length
+      ? '<p class="sub">Plays right here, read aloud from ESV.org. Keeps playing with your screen locked.</p>' +
+        '<span class="alt">Or open on ESV.org: ' + items.map(it => '<a href="' + esvUrl(it.ref) + '" target="_blank" rel="noopener">' + esc(it.ref) + '</a>').join(" · ") + '</span>'
+      : '<p class="sub">Opens ESV.org · press play at the top of the chapter</p>';
   }
   card.innerHTML = html;
+  const pa = card.querySelector(".playall");
+  if (pa) pa.onclick = () => {
+    const mine = queue.length > 1 && queue.every(it => it.day === key(shown));
+    mine ? toggle() : startQueue(items);
+  };
+  card.querySelectorAll("button.listen").forEach(b => b.onclick = () => {
+    if (queue.length && current().ref === b.dataset.ref) toggle();
+    else startQueue([{kind: b.dataset.kind, ref: b.dataset.ref, day: b.dataset.day}]);
+  });
+  syncButtons();
 }
 
 document.getElementById("prev").onclick = () => { shown = addDays(shown, -1); render(); };
@@ -174,9 +299,11 @@ document.getElementById("next").onclick = () => { shown = addDays(shown, 1); ren
 document.getElementById("today").onclick = () => { shown = TODAY; render(); };
 
 render();
-fetch(DATA_URL, {cache: "no-cache"})
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(j => { PLAN = j; render(); })
+Promise.all([
+  fetch(DATA_URL, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch(AUDIO_URL, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+])
+  .then(([plan, aud]) => { PLAN = plan; AUDIO = aud || {}; render(); })
   .catch(() => { document.getElementById("card").innerHTML = '<p class="err">Couldn’t load the reading schedule. Check your connection and refresh.</p>'; });
 </script>
 </body>
