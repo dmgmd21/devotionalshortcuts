@@ -79,11 +79,12 @@
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0b0b0b;color:var(--fg);border-top:1px solid var(--gold);
        padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease}
   .bar.show{transform:none}
-  .bar .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center}
+  .bar .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:1fr auto auto auto;gap:6px 10px;align-items:center}
   .bar .t small{display:block;font-family:"Libre Baskerville",Georgia,serif;text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:var(--gold)}
   .bar .t b{font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:17px}
   .bar button{appearance:none;border:1px solid var(--gold);background:transparent;color:var(--fg);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
   .bar button svg{width:16px;height:16px;fill:var(--fg)}
+  .bar button#bspeed{width:auto;min-width:52px;padding:0 10px;border-radius:999px;font:700 14px Raleway,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
   .bar button:disabled{opacity:.35;cursor:default}
   .bar .prog{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   .bar input[type=range]{flex:1;accent-color:var(--gold);height:20px}
@@ -149,6 +150,7 @@
   <div class="bar" id="bar" role="region" aria-label="Audio player">
     <div class="in">
       <div class="t"><small id="bkind">Now playing</small><b id="btitle"></b></div>
+      <button id="bspeed" aria-label="Playback speed 1 times">1×</button>
       <button id="bplay" aria-label="Pause"></button>
       <button id="bnext" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13a1 1 0 0 0 1.5.86L16 13.6V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.4L6.5 4.64A1 1 0 0 0 5 5.5z"/></svg></button>
       <div class="prog"><span id="bcur">0:00</span><input id="bseek" type="range" min="0" max="100" step="1" value="0" aria-label="Position"><span id="bdur">0:00</span></div>
@@ -198,6 +200,14 @@ let queue = [], qi = 0, seeking = false;
 const fmtT = s => !isFinite(s) ? "0:00" : Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const current = () => queue[qi];
 
+const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75], SPEED_KEY = "sjt-speed";
+let SPEED = (() => { try { const v = parseFloat(localStorage.getItem(SPEED_KEY)); return SPEEDS.includes(v) ? v : 1; } catch (e) { return 1; } })();
+function applySpeed() {
+  audio.defaultPlaybackRate = SPEED; audio.playbackRate = SPEED;
+  try { audio.preservesPitch = true; } catch (e) {}
+  const b = document.getElementById("bspeed");
+  b.textContent = SPEED + "×"; b.setAttribute("aria-label", "Playback speed " + SPEED + " times. Tap to change.");
+}
 function startQueue(items) {
   queue = items.filter(it => AUDIO[it.ref]); qi = 0;
   if (queue.length) loadAndPlay();
@@ -205,6 +215,7 @@ function startQueue(items) {
 function loadAndPlay() {
   const it = current();
   audio.src = AUDIO[it.ref];
+  applySpeed();
   audio.play().catch(() => {});
   document.getElementById("bkind").textContent = it.kind + (queue.length > 1 ? " · " + (qi + 1) + " of " + queue.length : "");
   document.getElementById("btitle").textContent = it.ref;
@@ -251,6 +262,13 @@ audio.addEventListener("error", () => {
 bseek.addEventListener("input", () => { seeking = true; document.getElementById("bcur").textContent = fmtT(+bseek.value); });
 bseek.addEventListener("change", () => { audio.currentTime = +bseek.value; seeking = false; });
 bplay.onclick = toggle; bnext.onclick = next;
+document.getElementById("bspeed").onclick = () => {
+  SPEED = SPEEDS[(SPEEDS.indexOf(SPEED) + 1) % SPEEDS.length];
+  try { localStorage.setItem(SPEED_KEY, String(SPEED)); } catch (e) {}
+  applySpeed();
+};
+audio.addEventListener("loadedmetadata", () => { if (audio.playbackRate !== SPEED) audio.playbackRate = SPEED; });
+applySpeed();
 if ("mediaSession" in navigator) {
   const ms = navigator.mediaSession;
   ms.setActionHandler("play", () => audio.play());
