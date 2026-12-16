@@ -1,7 +1,7 @@
 """Look up ESV.org audio addresses for every chapter in a reading plan.
 
-Reads the plan JSON (date -> {"ot", "nt", "focus"}), asks the ESV API for the
-audio of each distinct OT/NT reading, and writes {reference: mp3_url} to the
+Reads the plan JSON (date -> {"ot", "nt", "focus"} or {"reading"}), asks the ESV
+API for the audio of each distinct chapter, and writes {reference: mp3_url} to the
 output JSON. The API key comes from the ESV_API_KEY environment variable and
 is never written anywhere.
 
@@ -50,7 +50,7 @@ def main():
     dry = "--dry-run" in sys.argv
     plan_path, out_path = args
     plan = json.load(open(plan_path))
-    refs = sorted({v for day in plan.values() for k in ("nt", "ot") if (v := day.get(k))})
+    refs = sorted({v for day in plan.values() if day for k in ("nt", "ot", "reading") if (v := day.get(k))})
     existing = json.load(open(out_path)) if os.path.exists(out_path) else {}
     todo = [r for r in refs if r not in existing]
     print(f"{len(refs)} distinct readings, {len(todo)} to look up", flush=True)
